@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPL Auction Host Dashboard — Single Screen Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Compact Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <h1>IPL Auction Host Dashboard</h1>
+        <span id="seasonBadge" class="badge">Season 1</span>
+        <span id="phaseBadge" class="badge badge-accent">Live Auction</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnAddTeam" class="btn btn-secondary">+ Add Team</button>
+        <button id="btnStartAccelerated" class="btn btn-secondary" disabled>Accelerated Round</button>
+        <button id="btnNextSeason" class="btn btn-primary">Advance to Next Season</button>
+        <button id="btnExportSold" class="btn btn-export">Export Sold (CSV)</button>
+        <button id="btnExportUnsold" class="btn btn-export">Export Unsold (CSV)</button>
+      </div>
+    </header>
+
+    <!-- Retention Banner (visible only in Season 2+ retention phase) -->
+    <div id="retentionBanner" class="retention-banner hidden">
+      <div>
+        <strong>Season Retention Phase</strong> — Retain up to 6 players (max 2 overseas) per team at previous price + ₹2.00 Cr.
+      </div>
+      <div class="banner-actions">
+        <button id="btnOpenRetention" class="btn btn-primary">Manage Retentions</button>
+        <button id="btnStartSeasonAuction" class="btn btn-success">Start Auction</button>
+      </div>
+    </div>
+
+    <!-- TOP: Full-Width Player Spotlight & Live Stage -->
+    <section class="stage-strip">
+      <div class="stage-player">
+        <div class="stage-meta">
+          <span id="lotCounter" class="meta-pill">Lot 1 / 250</span>
+          <span id="overseasTag" class="tag tag-domestic">Domestic</span>
+          <span id="roundTag" class="tag tag-round">Standard Round</span>
+        </div>
+        <h2 id="playerName">Vaibhav Sooryavanshi</h2>
+        <p id="playerRoleMeta">Prev: RR &bull; M: 16 &bull; Runs: 776 &bull; Wkts: 0 &bull; SR: 237.31 &bull; Avg: 48.50</p>
+      </div>
+
+      <div class="stage-bids">
+        <div class="bid-box">
+          <span class="label">Current Bid</span>
+          <strong id="currentBidDisplay">₹0.50 Cr</strong>
+        </div>
+        <div class="bid-box">
+          <span class="label">Leading Team</span>
+          <strong id="leadingTeamDisplay">—</strong>
+        </div>
+        <div class="bid-box">
+          <span class="label">Next Increment</span>
+          <strong id="nextIncrementDisplay">+₹0.10 Cr</strong>
+        </div>
+      </div>
+
+      <div class="stage-timer">
+        <div class="timer-ring-wrap">
+          <svg class="timer-svg" viewBox="0 0 64 64">
+            <circle class="timer-bg" cx="32" cy="32" r="28"></circle>
+            <circle id="timerCircle" class="timer-progress" cx="32" cy="32" r="28"></circle>
+          </svg>
+          <span id="timerValue" class="timer-num">20</span>
+        </div>
+        <div class="timer-info">
+          <span id="callStatus" class="call-status">Ready for bids</span>
+          <div class="stage-controls">
+            <button id="btnStartTimer" class="btn btn-primary btn-xs">Start</button>
+            <button id="btnPauseTimer" class="btn btn-secondary btn-xs">Pause</button>
+            <button id="btnForceSold" class="btn btn-success btn-xs">SOLD</button>
+            <button id="btnForceUnsold" class="btn btn-danger btn-xs">UNSOLD</button>
+            <button id="btnNextLot" class="btn btn-secondary btn-xs">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIDDLE: Horizontal 5x2 Square Team Grid -->
+    <section class="teams-grid-wrap">
+      <div id="teamsGrid" class="teams-grid"></div>
+    </section>
+
+    <!-- BOTTOM: 3-Column Compact Strip -->
+    <section class="bottom-strip">
+      <div class="bottom-panel">
+        <div class="panel-header">
+          <h3>Upcoming Queue</h3>
+          <span id="queueCount" class="hint">0 left</span>
+        </div>
+        <div id="queueList" class="queue-list scroll-area"></div>
+      </div>
+
+      <div class="bottom-panel">
+        <div class="panel-header">
+          <h3>Live Bid History</h3>
+          <span class="hint">No undo &bull; Keys 0–9</span>
+        </div>
+        <ul id="bidLog" class="bid-log scroll-area"></ul>
+      </div>
+
+      <div class="bottom-panel">
+        <div class="panel-header">
+          <h3>Tally &amp; Squad: <span id="selectedTeamLabel" class="accent-text">CSK</span></h3>
+          <div class="mini-tally">
+            <span>S: <strong id="soldCount">0</strong></span>
+            <span>U: <strong id="unsoldCount">0</strong></span>
+            <span>R: <strong id="retainedCount">0</strong></span>
+          </div>
+        </div>
+        <div id="squadViewer" class="squad-viewer scroll-area">Click any team square to inspect its squad.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Add Team Modal -->
+  <div id="addTeamModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Add New Franchise</h3>
+      <label>Team Name <input id="newTeamName" type="text" placeholder="e.g., Kochi Tuskers" /></label>
+      <label>Short Code <input id="newTeamCode" type="text" maxlength="4" placeholder="e.g., KTK" /></label>
+      <label>Starting Purse (Cr) <input id="newTeamPurse" type="number" value="125" step="0.5" /></label>
+      <div class="modal-actions">
+        <button id="btnCancelAddTeam" class="btn btn-secondary">Cancel</button>
+        <button id="btnConfirmAddTeam" class="btn btn-primary">Add Team</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Retention Modal -->
+  <div id="retentionModal" class="modal hidden">
+    <div class="modal-content modal-wide">
+      <h3>Manage Season Retentions</h3>
+      <p class="hint">Select up to 6 players per team (max 2 overseas). Retention price = Previous Price + ₹2.00 Cr.</p>
+      <div id="retentionBody" class="retention-body"></div>
+      <div class="modal-actions">
+        <button id="btnCloseRetention" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
