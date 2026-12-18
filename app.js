@@ -20,7 +20,6 @@ const INITIAL_TEAMS = [
   { id: 9, code: "LSG", name: "Lucknow Super Giants", key: "9" }
 ];
 
-// Verified IPL 2026 & career player data
 const BASE_PLAYERS = [
   {
     "id": 1,
